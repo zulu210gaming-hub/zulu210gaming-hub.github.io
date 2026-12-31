@@ -1,1 +1,1 @@
-# zulu210gaming.github.io
+# zulu210gaming-hub.github.io
