@@ -12,8 +12,6 @@
 @font-face{font-family:"Barlow Condensed";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/BarlowCondensed-SemiBold.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:700;font-style:italic;font-display:swap;src:url(fonts/BarlowCondensed-BoldItalic.woff2) format("woff2")}
 @font-face{font-family:"Barlow Condensed";font-weight:800;font-style:italic;font-display:swap;src:url(fonts/BarlowCondensed-ExtraBoldItalic.woff2) format("woff2")}
-/* the installed app is already full screen */
-@media(display-mode:fullscreen){body:not(.webfs) #fs{display:none}}
 </style>
 <style>
 /* Sunset pass: peach sky, cedar green, warning-sign vermilion on paper white */
@@ -45,15 +43,13 @@ h1,.d{font-family:"Barlow Condensed",Impact,sans-serif;font-style:italic;font-we
 .mgo{display:flex;gap:10px}.mgo button{height:54px;flex:1;background:var(--deep);font-weight:600;border-radius:4px}
 .mgo .drive{flex:2;background:var(--red);color:#fff;font:italic 800 30px/1 "Barlow Condensed",Impact,sans-serif}
 body:not(.land) #tracks{max-width:1060px}body:not(.land) .mgo{max-width:900px}
-#menu>div:first-child{padding-right:132px}
-#fs{position:absolute;right:18px;top:14px;height:48px;padding:0 16px;background:var(--deep);font-weight:600;border-radius:4px}
-#fsh{position:absolute;right:18px;top:70px;width:min(340px,calc(100% - 36px));padding:12px 14px;background:var(--paper);color:var(--ink);border-radius:4px;font-weight:600;font-size:15px;line-height:1.35;z-index:2}
+
 @media(max-width:600px){body:not(.land) #tracks{grid-template-columns:repeat(2,minmax(0,1fr))}body:not(.land) #tracks button{height:104px}}
 .land #tracks{gap:8px}.land #tracks button{height:68px;padding:5px 8px 6px 10px}.land #tracks b{font-size:21px;padding-right:26px;white-space:nowrap}.land #tracks span{font-size:12px;line-height:1.2;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.land #tracks svg{width:27px;height:27px;right:6px;top:5px}
 </style>
 <section id="menu">
  <div><h1>Sundown Drift</h1><p id="mcar"></p></div>
- <button id="fs" aria-expanded="false">Full screen</button><div id="fsh" role="status" hidden></div>
+ 
  <div><div id="tracks"></div><div class="mgo"><button id="mset">Settings</button><button id="mgar">Garage</button><button id="mlot">Practice lot</button><button class="drive" id="mgo">Drive</button></div></div>
 </section>
 
@@ -1701,11 +1697,10 @@ function drawDyno(){const e=$('dyno');if(drawGears()||!e)return;const d=dyno(),X
 function drawStats(){drawDyno();const s=stats();$('stats').innerHTML=[['Power',s.pow/1100],['Grip',(s.grip-.65)/.8],['Rotation',(s.rot-.7)/.9]].map(([n,v])=>`<div>${n}<i><b style="width:${cl(v,.05,1)*100}%"></b></i></div>`).join('')}
 $('course').onclick=()=>show('menu');$('mgar').onclick=()=>show('garage');$('mgo').onclick=()=>$('drive').click();$('mlot').onclick=()=>pick(1);
 /* full screen: Android, iPad and computers can do it from a tap; iPhone browsers cannot, so those players get the steps instead */
-const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,fsOut=async()=>{try{if(fsEl())await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}},
- fsTip=t=>{$('fsh').textContent=t;$('fsh').hidden=!t;$('fs').setAttribute('aria-expanded',!!t)},
- fsHelp=()=>/iPhone|iPod/.test(navigator.userAgent)?'iPhone does not let web games go full screen. For the biggest view, open the link in Safari, then tap the page button beside the address and pick Hide Toolbar if it is there.':'This app or browser blocked full screen. Open the link in Chrome and try again.';
-$('fs').onclick=async()=>{if(!$('fsh').hidden)return fsTip('');if(fsEl())return fsOut();const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(!f)return fsTip(fsHelp());try{await f.call(d,{navigationUI:'hide'})}catch(e){fsTip(fsHelp())}};
-for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{document.body.classList.toggle('webfs',!!fsEl());$('fs').textContent=fsEl()?'Exit full screen':'Full screen';fsTip('');size();fitSheet()});
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,fsOut=async()=>{try{if(fsEl())await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}};
+// full screen comes on by itself: the installed app opens that way, and on a phone's browser the first tap does it
+document.addEventListener('click',()=>{if(!matchMedia('(pointer:coarse)').matches||fsEl()||matchMedia('(display-mode:fullscreen)').matches||window.DeviceOrientationEvent?.requestPermission)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)try{Promise.resolve(f.call(d,{navigationUI:'hide'})).catch(()=>{})}catch(e){}});
+for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{size();fitSheet()});
 /* settings: shared by every car */
 const SETS=[['steer','Steering sensitivity','Touch pad and arrow keys',.5],['sense','Gyro sensitivity','Tilting the phone to steer',.5],['gyro','Drift gyro','How much the car counter-steers for you',.8]];
 function setUI(){for(const i of[0,1])$('gas'+i).setAttribute('aria-pressed',S.gas==i);$('gasd').textContent=S.gas?'Any touch is full gas':'Press higher on the pedal for more gas';for(const[k]of SETS){$('s-'+k).value=S[k];$('v-'+k).textContent=Math.round(S[k]*100)+'%'}}
