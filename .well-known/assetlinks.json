@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.zulu210gaming.sundowndrift",
+        "sha256_cert_fingerprints": ["02:B9:13:6A:76:63:E2:7A:15:EC:07:5B:B7:08:C3:2B:05:19:0B:F9:85:CB:08:EF:78:ED:CE:1B:25:A1:69:5C"]
+      }
+    }]
