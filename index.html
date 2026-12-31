@@ -1699,7 +1699,7 @@ $('course').onclick=()=>show('menu');$('mgar').onclick=()=>show('garage');$('mgo
 /* full screen: Android, iPad and computers can do it from a tap; iPhone browsers cannot, so those players get the steps instead */
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,fsOut=async()=>{try{if(fsEl())await(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}};
 // full screen comes on by itself: the installed app opens that way, and on a phone's browser the first tap does it
-document.addEventListener('click',()=>{if(!matchMedia('(pointer:coarse)').matches||fsEl()||matchMedia('(display-mode:fullscreen)').matches||window.DeviceOrientationEvent?.requestPermission)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)try{Promise.resolve(f.call(d,{navigationUI:'hide'})).catch(()=>{})}catch(e){}});
+document.addEventListener('click',()=>{if(!matchMedia('(pointer:coarse)').matches||fsEl()||matchMedia('(display-mode:fullscreen)').matches)return;const d=document.documentElement,f=d.requestFullscreen||d.webkitRequestFullscreen;if(f)try{Promise.resolve(f.call(d,{navigationUI:'hide'})).catch(()=>{})}catch(e){}});
 for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{size();fitSheet()});
 /* settings: shared by every car */
 const SETS=[['steer','Steering sensitivity','Touch pad and arrow keys',.5],['sense','Gyro sensitivity','Tilting the phone to steer',.5],['gyro','Drift gyro','How much the car counter-steers for you',.8]];
